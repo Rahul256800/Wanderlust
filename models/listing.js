@@ -11,9 +11,8 @@ const listingSchema = new Schema({
         required:true,
     },
     image:{
-        type:String,
-        set:(v)=> v==""?
-        "C:\Users\ChiranthC\Downloads\vojtech-bruzek-Yrxr3bsPdS0-unsplash.jpg": v,
+        url:String,
+        filename:String
     },
     price:{
         type:Number,
@@ -32,7 +31,21 @@ const listingSchema = new Schema({
         ref:"Review",
     },
 ],
-
+owner:{
+        type:Schema.Types.ObjectId,
+        ref:"User",
+},
+geometry: {
+        type: {
+        type: String, // Don't do `{ location: { type: String } }`
+        enum: ['Point'], // 'location.type' must be 'Point'
+        required: true
+        },
+        coordinates: {
+        type: [Number],
+        required: true
+        }
+    }
 });
 
 listingSchema.post("findOneAndDelete", async (listing) => {

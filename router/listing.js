@@ -5,64 +5,53 @@ const wrapAsync=require("../utils/wrapAsync.js");
 const ExpressError=require("../utils/ExpressError.js");
 const {listingSchema,reviewSchema}=require("../schema.js");
 const methodOverride=require("method-override");
-//index route
-router.get("/",  wrapAsync(async(req,res)=>{
-    const allListings= await Listing.find({});
-    res.render("listings/index.ejs",{allListings});
-}));
+const {isLoggedIn,isOwner}=require("../middleware.js");
+
+const listingController=require("../controllers/listing.js");
+const multer  = require('multer')
+const  {storage}  = require("../cloudConfig");
+const upload = multer({ storage})
+
+
 
 const validateListing=(req,res,next)=>{
     let {error} = listingSchema.validate(req.body);
     
     if (error) {
-        throw new ExpressError(400,error);
+        let errMsg=error.details.map((el)=>el.message).join(",");
+        throw new ExpressError(400,errMsg);
     }
     else{
         next();
     }
 };
+//index route and create route
+router.route("/")
+    .get( wrapAsync(listingController.index)).
+    post(isLoggedIn,upload.single("listing[image]"),
+    validateListing,
+    wrapAsync(listingController.createListing));
+
 
 //New route
-router.get("/new",(req,res)=>{
-    res.render("listings/new");
-});
+router.get("/new",isLoggedIn,listingController.renderNewForm);
 
-//Show route
-router.get("/:id", wrapAsync(async (req,res)=>{
-    const {id}=req.params;
-    const Listings = await Listing.findById(id).populate("reviews");
-    res.render("listings/show.ejs",{Listings});
-}));
+//Show route ,update route and delete route
 
-//New Route
-router.post("/",validateListing,wrapAsync(async (req,res)=>{
-    // const{title,description,image,price,location,country}=req.body;
-    //let newListing =req.body;
-    //new Listing(newListing); instead of the above two lines we are using the line below
+router.route("/:id").get( wrapAsync(listingController.showListing))
+    .put(
+        isLoggedIn,
+        isOwner,
+        upload.single("listing[image]"),  // multer first
+        validateListing,                  // joi after multer
+        wrapAsync(listingController.updateListing)
+    )
+.delete(isLoggedIn,isOwner, 
+    wrapAsync(listingController.deleteListing));
 
-    const newlisting=new Listing(req.body.Listing);
-    await newlisting.save();
-    res.redirect("/listing");
-}));
 
 //edit Route
-router.get("/:id/edit", wrapAsync(async (req,res)=>{
-    const {id}=req.params;
-    const Listings = await Listing.findById(id);
-    res.render("listings/edit.ejs",{Listings})
-}));
+router.get("/:id/edit",isLoggedIn, wrapAsync(listingController.editListing));
 
-// Update route
-router.put("/:id", validateListing,wrapAsync(async(req,res)=>{
-    const {id}=req.params;
-    await Listing.findByIdAndUpdate(id,{...req.body.Listing});
-    res.redirect(`/listing/${id}`);
-}
-));
-//Delete route
-router.delete("/:id", wrapAsync(async(req,res)=>{
-    const {id}=req.params;
-    await Listing.findByIdAndDelete(id);
-    res.redirect("/listing");
-}));
+
 module.exports=router;

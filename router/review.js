@@ -5,6 +5,10 @@ const wrapAsync=require("../utils/wrapAsync.js");
 const ExpressError=require("../utils/ExpressError.js");
 const {listingSchema,reviewSchema}=require("../schema.js");
 const Review=require("../models/review.js");
+const { isLoggedIn,isAuthor } = require("../middleware.js");
+
+const reviewController=require("../controllers/review.js");
+
 
 const validateReview=(req,res,next)=>{
     let {error} = reviewSchema.validate(req.body);
@@ -20,31 +24,12 @@ const validateReview=(req,res,next)=>{
 
 // Reviews
 // Post Route
-router.post('/',validateReview,wrapAsync( async (req, res) => {
-    let listing = await Listing.findById(req.params.id);
-    const {id}=req.params;
-    
-    let newReview = new Review(req.body.review);
-    
-    listing.reviews.push(newReview);
-    
-    await newReview.save();
-    await listing.save();
-    
-    res.redirect(`/listing/${id}`);
-}));
+router.post('/',isLoggedIn,validateReview,wrapAsync( reviewController.createReview));
 
 //Delete route
 // Delete Review Route
 router.delete(
-    "/:reviewId",
-    wrapAsync(async (req, res) => {
-        let { id, reviewId } = req.params;
-
-        await Listing.findByIdAndUpdate(id, { $pull: { reviews: reviewId } });
-        await Review.findByIdAndDelete(reviewId);
-
-        res.redirect(`/listings/${id}`);
-    })
+    "/:reviewId",isLoggedIn,isAuthor,
+    wrapAsync(reviewController.destroyReview)
 );
 module.exports=router;

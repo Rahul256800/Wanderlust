@@ -3,10 +3,10 @@
     <div class="row">
         <div class="col-8 offset-2">
             <h3>Create New Listing</h3>
-            <form action="/listing" method="post"  novalidate class="needs-validation">
+            <form action="/listings" method="post"  novalidate class="needs-validation" enctype="multipart/form-data">
                 <div class="mb-3">
                     <label for="title" class="form-label">Title</label>
-                    <input type="text" name="Listing[title]" 
+                    <input type="text" name="listing[title]" 
                     placeholder="Enter the title here" class="form-control" required>
                     <div class="valid-feedback">
                         Title looks good!
@@ -17,7 +17,7 @@
                 </div>
                 <div class="mb-3">
                     <label for="description" class="form-label">Description</label>
-                    <textarea type="text" name="Listing[description]" 
+                    <textarea type="text" name="listing[description]" 
                     placeholder="Enter the description here" class="form-control" required></textarea>
                     <div class="valid-feedback">
                         Description looks good!
@@ -27,12 +27,13 @@
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label for="image" class="form-label">Image Url</label>
-                    <input type="text" name="Listing[image]" placeholder="Enter the URL/Link here" class="form-control">
+                    <label for="image" class="form-label">Upload Image</label>
+                    <input type="file" name="listing[image]"class="form-control">
+                    required
                 </div>
                 <div class="mb-3">
                     <label for="price" class="form-label">Price</label>
-                    <input  name="Listing[price]" 
+                    <input  name="listing[price]" 
                     placeholder="Enter the Price here" class="form-control" required>
                     <div class="invalid-feedback">
                         Price should be valid
@@ -40,7 +41,7 @@
                 </div>
                 <div class="mb-3" >
                     <label for="location" class="form-label">Location</label>
-                    <input type="text" name="Listing[location]"
+                    <input type="text" name="listing[location]"
                     placeholder="Enter the location here" class="form-control" required>
                     <div class="invalid-feedback">
                         Location should be valid
@@ -48,7 +49,7 @@
                 </div>
                 <div class="mb-3">
                     <label for="country" class="form-label">Country</label>
-                    <input type="text" name="Listing[country]" 
+                    <input type="text" name="listing[country]" 
                     placeholder="Enter the country here" class="form-control" required>
                     <div class="invalid-feedback">
                         Country should be valid

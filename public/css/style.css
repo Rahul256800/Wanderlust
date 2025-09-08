@@ -82,3 +82,8 @@ body{
 .show-bt button{
     margin-left: 2rem;
 }
+/*map styling*/
+#map{
+    height: 400px;
+    width: 80vh;
+}
